@@ -1,0 +1,26 @@
+{
+  "checkerboard": {
+    "both": 40,
+    "even_only": 1,
+    "false_safe": 0,
+    "inertia_agreements": 3500,
+    "kern_escape": 322,
+    "matrices": 3500,
+    "missed_by_single": 327,
+    "negative_mode": 45,
+    "odd_only": 56,
+    "single_safe": 500,
+    "slabs": 500
+  },
+  "fabrication": {
+    "false_releases": 0,
+    "grid_points": 717534,
+    "invariant_orders": 266,
+    "invariant_released": 266,
+    "kerf_jumps": 161,
+    "kerf_jumps_detected": 161,
+    "orders": 500,
+    "rail_changes": 48,
+    "tie_changes": 55
+  }
+}
