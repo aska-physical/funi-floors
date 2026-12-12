@@ -26,6 +26,30 @@
 6. **68–78% Lower Embodied Carbon + Wire-Free Coolant-Leak EIS Twin:**
    - Achieves **`20.36 kg CO2e/m²`** (`50 psf` Class-A Office, **`-77.87%`** vs. `250 mm` PT) and **`38.79 kg CO2e/m²`** (`313 psf` AI Data Center, **`-67.84%`** vs. `310 mm` PT), while a 7-frequency [`impedence-analyzers`](/aska-physical/impedence-analyzers) Cole-Cole sweep detects chilled-water leaks via a **`+46.16%` `50 kHz` reactance shift** with **`0.0000%` mechanical rack-load crosstalk**.
 
+## Alternating bays and fabrication
+
+[`floors.py`](floors.py) checks one JSON request at a time with the Python standard library.
+Use integers or quoted rational values for the slab, whole millimetres for shop dimensions and cents for stock prices.
+The first two examples intentionally exit with status 1 and print the evidence for a failed check or a hold.
+Status 0 indicates a pass, invariant order or solved plan. Invalid requests exit with status 2.
+
+```bash
+echo '{"rise":"0.153","dead":27,"live":2,"tie":900000,"column":100000}' | python3 -I -B floors.py slab
+echo '{"spec":{"span":5998,"shell":55,"spacing":120,"kerf":4},"tolerance":{"kerf":1}}' | python3 -I -B floors.py order
+echo '{"pieces":[7198,5998,3598,2398,2398,2398],"kerf":2}' | python3 -I -B floors.py stock
+```
+
+The first slab passes the single, two- and three-bay checks. Four bays have a negative
+stiffness mode even with every thrust line inside the kern. The order needs four
+12 m bars and one 6 m bar at 4 mm kerf, then nine 6 m bars at 5 mm.
+
+In the [deterministic sweeps](results/sweeps.json), the isolated check missed 327 of
+500 slabs. All 3,500 inertia triples agreed with a separate eigensolve. The shop
+check released all 266 invariant orders, held the other 234 and detected all 161
+kerf-only stock jumps. These are synthetic model checks. A pass covers the specified
+loading and modes, and an invariant order covers purchasing only. See
+[model assumptions, proofs and replay instructions](MECHANICS.md) before using either result.
+
 ## Reproduce & Verify
 
 ```bash
@@ -33,6 +57,10 @@ python3 verify.py
 ```
 
 Verifies six SymPy symbolic theorems and **13/13 must-fail controls** against [`results/certificate.json`](results/certificate.json). Full engineering handoff, negative findings, and issue roadmap are documented in [`HANDOFF.md`](HANDOFF.md) and [`CHANGELOG.md`](CHANGELOG.md).
+
+Run `./check.sh` for all tests in three isolated Python modes, the C11 driver with
+and without ASan/UBSan and both sweeps. Use Python 3.12 with SymPy and NumPy
+and a C11 compiler on Linux. Set `PYTHON` to select a virtual environment's interpreter.
 
 ## Attribution & Ethos
 
