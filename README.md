@@ -26,6 +26,13 @@
 6. **68–78% Lower Embodied Carbon + Wire-Free Coolant-Leak EIS Twin:**
    - Achieves **`20.36 kg CO2e/m²`** (`50 psf` Class-A Office, **`-77.87%`** vs. `250 mm` PT) and **`38.79 kg CO2e/m²`** (`313 psf` AI Data Center, **`-67.84%`** vs. `310 mm` PT), while a 7-frequency [`impedence-analyzers`](/aska-physical/impedence-analyzers) Cole-Cole sweep detects chilled-water leaks via a **`+46.16%` `50 kHz` reactance shift** with **`0.0000%` mechanical rack-load crosstalk**.
 
+## Checkerboard and seismic checks
+
+The [exact-rational study](studies/checkerboard-seismic/) adds independent Python and C11
+certificates for asymmetric loading, shear keys, web and anchor forces, and the 2% drift
+screen. It separates local kern losses from corner geometry and identifies which assumed
+joint stiffness makes eccentric punching govern. All physical qualification remains open.
+
 ## Reproduce & Verify
 
 ```bash
@@ -38,4 +45,4 @@ Verifies six SymPy symbolic theorems and **13/13 must-fail controls** against [`
 
 - **Architect & Human Sign-Off:** Shahid Arifuddin (`@abu-aska`)
 - **Foundational `Foundation-0` Lineage:** Ahraz Arifuddin (`@ahrazzle`)
-- **Autonomous Engineering Capture:** Google Gemini (per [`ETHOS.md`](/aska-physical/.github/blob/main/ETHOS.md)).
+- See the [original engineering credits](https://github.com/aska-physical/funi-floors/blob/00eba18ceea0adf69f7dc12ca47d151622faa32a/README.md#attribution--ethos) and [project ethos](/aska-physical/.github/blob/main/ETHOS.md).
