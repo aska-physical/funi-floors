@@ -1,0 +1,394 @@
+{
+  "all_7_checkerboard_patterns_default_load_box": [
+    {
+      "certified_inertia": [
+        1,
+        0,
+        0
+      ],
+      "congruent_subboxes": 1,
+      "pattern": [
+        1
+      ],
+      "schur_subboxes": 1,
+      "status": "CERTIFIED_POSITIVE_DEFINITE"
+    },
+    {
+      "certified_inertia": [
+        2,
+        0,
+        0
+      ],
+      "congruent_subboxes": 1,
+      "pattern": [
+        1,
+        0
+      ],
+      "schur_subboxes": 1,
+      "status": "CERTIFIED_POSITIVE_DEFINITE"
+    },
+    {
+      "certified_inertia": [
+        2,
+        0,
+        0
+      ],
+      "congruent_subboxes": 1,
+      "pattern": [
+        0,
+        1
+      ],
+      "schur_subboxes": 1,
+      "status": "CERTIFIED_POSITIVE_DEFINITE"
+    },
+    {
+      "certified_inertia": [
+        3,
+        0,
+        0
+      ],
+      "congruent_subboxes": 1,
+      "pattern": [
+        1,
+        0,
+        1
+      ],
+      "schur_subboxes": 1,
+      "status": "CERTIFIED_POSITIVE_DEFINITE"
+    },
+    {
+      "certified_inertia": [
+        3,
+        0,
+        0
+      ],
+      "congruent_subboxes": 1,
+      "pattern": [
+        0,
+        1,
+        0
+      ],
+      "schur_subboxes": 1,
+      "status": "CERTIFIED_POSITIVE_DEFINITE"
+    },
+    {
+      "certified_inertia": [
+        4,
+        0,
+        0
+      ],
+      "congruent_subboxes": 1,
+      "pattern": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "schur_subboxes": 1,
+      "status": "CERTIFIED_POSITIVE_DEFINITE"
+    },
+    {
+      "certified_inertia": [
+        4,
+        0,
+        0
+      ],
+      "congruent_subboxes": 1,
+      "pattern": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "schur_subboxes": 1,
+      "status": "CERTIFIED_POSITIVE_DEFINITE"
+    }
+  ],
+  "boundary_trap_exact_inertias": [
+    {
+      "dead": "94540658352371/3125000000000",
+      "exact_inertia": [
+        3,
+        0,
+        1
+      ],
+      "id": "T1_false_safe_f160",
+      "rise": "4/25"
+    },
+    {
+      "dead": "13876383689149783/500000000000000",
+      "exact_inertia": [
+        4,
+        0,
+        0
+      ],
+      "id": "T2_false_unstable_f155",
+      "rise": "31/200"
+    },
+    {
+      "dead": "13396864865328993/500000000000000",
+      "exact_inertia": [
+        3,
+        0,
+        1
+      ],
+      "id": "T3_false_safe_f153",
+      "rise": "153/1000"
+    }
+  ],
+  "high_dim_4d_tolerance_box": {
+    "bounds": [
+      [
+        "8",
+        "10"
+      ],
+      [
+        "42",
+        "48"
+      ],
+      [
+        "11/40",
+        "59/200"
+      ],
+      [
+        "2350",
+        "2550"
+      ]
+    ],
+    "certified_inertia": [
+      4,
+      0,
+      0
+    ],
+    "certified_subboxes": 1,
+    "max_depth_reached": 0,
+    "method": "congruent_bernstein",
+    "status": "CERTIFIED_POSITIVE_DEFINITE",
+    "var_names": [
+      "dead",
+      "live",
+      "rise",
+      "bending"
+    ]
+  },
+  "inertia_convention": [
+    "n_pos",
+    "n_zero",
+    "n_neg"
+  ],
+  "interior_buckling_pocket_case": {
+    "congruent_bernstein_status": "BIFURCATION_WITNESS",
+    "congruent_bernstein_witness_points": [
+      {
+        "inertia": [
+          3,
+          0,
+          1
+        ],
+        "point": [
+          "29/400"
+        ]
+      },
+      {
+        "inertia": [
+          4,
+          0,
+          0
+        ],
+        "point": [
+          "2/25"
+        ]
+      }
+    ],
+    "rise_interval_m": [
+      "1/25",
+      "3/25"
+    ],
+    "schur_box_status": "BIFURCATION_WITNESS",
+    "schur_box_witness_points": [
+      {
+        "inertia": [
+          3,
+          0,
+          1
+        ],
+        "point": [
+          "29/400"
+        ]
+      },
+      {
+        "inertia": [
+          4,
+          0,
+          0
+        ],
+        "point": [
+          "1/25"
+        ]
+      }
+    ],
+    "uniform_17pt_grid_all_positive_definite": true
+  },
+  "replay_box_count": 13,
+  "replay_box_summary": [
+    {
+      "certified_inertia": [
+        4,
+        0,
+        0
+      ],
+      "certified_subboxes": 1,
+      "id": "S1_default_4bay_dead_live",
+      "max_depth_reached": 0,
+      "status": "CERTIFIED_POSITIVE_DEFINITE",
+      "wall_inertias": null
+    },
+    {
+      "certified_inertia": [
+        4,
+        0,
+        0
+      ],
+      "certified_subboxes": 1,
+      "id": "S2_default_4bay_rise_live",
+      "max_depth_reached": 0,
+      "status": "CERTIFIED_POSITIVE_DEFINITE",
+      "wall_inertias": null
+    },
+    {
+      "certified_inertia": [
+        3,
+        0,
+        0
+      ],
+      "certified_subboxes": 1,
+      "id": "S3_default_3bay_rise_bending",
+      "max_depth_reached": 0,
+      "status": "CERTIFIED_POSITIVE_DEFINITE",
+      "wall_inertias": null
+    },
+    {
+      "certified_inertia": [
+        2,
+        0,
+        0
+      ],
+      "certified_subboxes": 1,
+      "id": "S4_default_2bay_dead_live",
+      "max_depth_reached": 0,
+      "status": "CERTIFIED_POSITIVE_DEFINITE",
+      "wall_inertias": null
+    },
+    {
+      "certified_inertia": [
+        1,
+        0,
+        0
+      ],
+      "certified_subboxes": 1,
+      "id": "S5_default_1bay_rise",
+      "max_depth_reached": 0,
+      "status": "CERTIFIED_POSITIVE_DEFINITE",
+      "wall_inertias": null
+    },
+    {
+      "certified_inertia": [
+        4,
+        0,
+        0
+      ],
+      "certified_subboxes": 1,
+      "id": "S6_readme_4bay_safe_rise",
+      "max_depth_reached": 0,
+      "status": "CERTIFIED_POSITIVE_DEFINITE",
+      "wall_inertias": null
+    },
+    {
+      "certified_inertia": [
+        2,
+        0,
+        2
+      ],
+      "certified_subboxes": 1,
+      "id": "U1_default_4bay_uniform_2neg",
+      "max_depth_reached": 0,
+      "status": "CERTIFIED_CONSTANT_INDEFINITE",
+      "wall_inertias": null
+    },
+    {
+      "certified_inertia": [
+        3,
+        0,
+        1
+      ],
+      "certified_subboxes": 1,
+      "id": "U2_default_4bay_uniform_1neg",
+      "max_depth_reached": 0,
+      "status": "CERTIFIED_CONSTANT_INDEFINITE",
+      "wall_inertias": null
+    },
+    {
+      "certified_inertia": null,
+      "certified_subboxes": 0,
+      "id": "B1_readme_4bay_straddle",
+      "max_depth_reached": 0,
+      "status": "BIFURCATION_WITNESS",
+      "wall_inertias": null
+    },
+    {
+      "certified_inertia": null,
+      "certified_subboxes": 1,
+      "id": "B2_readme_2bay_exact_wall",
+      "max_depth_reached": 0,
+      "status": "CERTIFIED_WALL_CROSSING",
+      "wall_inertias": [
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "certified_inertia": null,
+      "certified_subboxes": 2,
+      "id": "C1_interior_pocket_17grid_trap",
+      "max_depth_reached": 4,
+      "status": "BIFURCATION_WITNESS",
+      "wall_inertias": null
+    },
+    {
+      "certified_inertia": null,
+      "certified_subboxes": 0,
+      "id": "C2_honest_unresolved_depth0",
+      "max_depth_reached": 0,
+      "status": "UNRESOLVED",
+      "wall_inertias": null
+    },
+    {
+      "certified_inertia": null,
+      "certified_subboxes": 0,
+      "id": "D1_domain_violation_slack_tie",
+      "max_depth_reached": 0,
+      "status": "DOMAIN_VIOLATION",
+      "wall_inertias": null
+    }
+  ],
+  "replay_sha256": "ec75ac8a9088b33ccbb5740a5db834881d3537ef5caaff3565b55e9cd772d470",
+  "schema": "schur_box_verification_receipt.v1",
+  "sylvester_null_100_trials": {
+    "all_invariant": true,
+    "n_trials": 100,
+    "seed": 20261214
+  }
+}

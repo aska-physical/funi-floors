@@ -1,0 +1,37 @@
+name: Schur-box checkerboard inertia verification
+on:
+  pull_request:
+    paths:
+      - "studies/schur-box-checkerboard-inertia/**"
+      - "checkerboard.py"
+      - "verify_guards.py"
+      - ".github/workflows/schur-box-checkerboard-inertia.yml"
+  push:
+    branches: [main]
+    paths:
+      - "studies/schur-box-checkerboard-inertia/**"
+      - "checkerboard.py"
+      - "verify_guards.py"
+      - ".github/workflows/schur-box-checkerboard-inertia.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-schur-box:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CUDA_VISIBLE_DEVICES: ""
+      HF_HUB_OFFLINE: "1"
+      WEIGHTS: "0"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python3 -I -B -m pip install sympy==1.14.0 'numpy>=2,<3'
+      - run: sh studies/schur-box-checkerboard-inertia/check.sh
