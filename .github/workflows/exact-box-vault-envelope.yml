@@ -1,0 +1,27 @@
+name: Vault envelope
+on:
+  pull_request:
+    paths:
+      - 'studies/exact-box-vault-envelope/**'
+      - '.github/workflows/exact-box-vault-envelope.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'studies/exact-box-vault-envelope/**'
+      - '.github/workflows/exact-box-vault-envelope.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: sh studies/exact-box-vault-envelope/check.sh
