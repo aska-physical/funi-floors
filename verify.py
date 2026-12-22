@@ -2,7 +2,7 @@
 """Deterministic six-domain verifier for aska-physical/funi-floors (v0.1.0):
 Stay-in-Place (SIP) Self-Prestressing Funicular MEP Floor Cassettes & 313 psf Active-Confined Punching Collars.
 Couples: (1) Castigliano Arch-Tie Compatibility, (2) 45-deg Octagonal MEP Web Shear, (3) AISC DG11 Vibration,
-(4) ACI 318M-19 §22.6.5.2 Natural-Haunch Flush Punching Collar, (5) 120-min ISO 834 Fire Fe-SMA/CFRP Crossover,
+(4) ACI 318M-19 §22.6.5.5 Natural-Haunch Flush Punching Collar, (5) 120-min ISO 834 Fire Fe-SMA/CFRP Crossover,
 and (6) Embodied Carbon (Office 50 psf + AI Data Center 313 psf), Joule Energy & 7-Freq Cole EIS Leak Telemetry."""
 
 from __future__ import annotations
@@ -17,6 +17,11 @@ import sympy as sp
 
 ROOT = Path(__file__).resolve().parent
 CERT_PATH = ROOT / "results" / "certificate.json"
+
+# ACI 318-19 §22.6.5.4(c) and §22.6.5.5 limits on the prestressed two-way expression, from psi.
+FPC_MIN_MPA = 0.862  # 125 psi in each direction, below this the expression is not permitted
+FPC_MAX_MPA = 3.447  # 500 psi
+FC_PRESTRESSED_MAX_MPA = 33.78  # sqrt(f'c) <= 70 psi, that is f'c <= 4,900 psi
 
 
 def require(condition: bool, message: str) -> None:
@@ -100,6 +105,7 @@ def solve_funicular_cassette(
     T_joule_C: float = 175.0,
     Ad_diag_mm2: float = 65.0,
     eps_fe_cfrp: float = 0.004,
+    fe_sma_recovery_MPa: float | None = None,
 ) -> dict[str, Any]:
     """Solve coupled arch-tie equilibrium, two-way shear-keyed dynamic EI, crown stresses, MEP shear, patterned kern, and Joule energy."""
     verify_guards.require_all_finite(
@@ -123,7 +129,10 @@ def solve_funicular_cassette(
     )
     require(Ad_diag_mm2 > 0.0, "diagonal CFRP area Ad_diag_mm2 must be positive")
     require(eps_fe_cfrp > 0.0, "CFRP effective shear strain eps_fe_cfrp must be positive")
+    if fe_sma_recovery_MPa is not None:
+        require(verify_guards.require_finite(fe_sma_recovery_MPa) >= 0.0, "Fe-SMA recovery stress must be nonnegative")
     b_rib_mm = 65.0
+    d_duct_mm, ligament_mm = 200.0, 48.0
     vol_shell_m3_m2 = t_shell_mm * 1e-3
     vol_ribs_m3_m2 = (n_ribs * (b_rib_mm * 1e-3) * 0.220) / w_cassette_m
     vol_concrete_eq_mm = (vol_shell_m3_m2 + vol_ribs_m3_m2) * 1000.0
@@ -135,7 +144,11 @@ def solve_funicular_cassette(
     w_serv_kNm = (q_dead_kPa + q_sdl_kPa + q_live_kPa) * w_cassette_m
     w_uls_kNm = (1.2 * (q_dead_kPa + q_sdl_kPa) + 1.6 * q_live_kPa) * w_cassette_m
 
+    # Assumed curve with typed-in constants. It gives 416 MPa at 160 C, where Empa strip tests gave 250-300 MPa
+    # (Czaderski et al. 2014), so run_verification also reports measured values through fe_sma_recovery_MPa.
     sigma_rec_MPa = 0.0 if T_joule_C <= 50.0 else 435.0 * math.tanh((T_joule_C - 50.0) / 58.0)
+    if fe_sma_recovery_MPa is not None:
+        sigma_rec_MPa = float(fe_sma_recovery_MPa)
     P_sma_total_kN = n_ribs * Asma_per_rib_mm2 * sigma_rec_MPa * 1e-3
 
     Ec_MPa = 4700.0 * math.sqrt(fc_MPa)
@@ -197,7 +210,7 @@ def solve_funicular_cassette(
     ft_crown_passive_gfrp_MPa = abs(M_crown_passive_gfrp_kNm * 1e6) / S_crown_mm3 - (H_passive_gfrp_kN * 1e3) / A_crown_mm2
 
     V_quarter_uls_kN = 0.25 * w_uls_kNm * L_m
-    phi_V_unbraced_mep_kN = 0.75 * n_ribs * (2.0 * b_rib_mm * 48.0) * 0.17 * math.sqrt(fc_MPa) * 1e-3
+    phi_V_unbraced_mep_kN = 0.75 * n_ribs * (2.0 * b_rib_mm * ligament_mm) * 0.17 * math.sqrt(fc_MPa) * 1e-3
     # Dimensionally exact truss shear: phi * n_ribs * sqrt(2) * Ad_diag_mm2 * (Ef_cfrp_MPa * eps_fe_eff) * 1e-3 [kN]
     # with ACI 440.2R-17 §11.4.1.2 shear effective-strain cap eps_fe <= 0.004.
     eps_fe_aci440_cap = 0.004
@@ -206,6 +219,10 @@ def solve_funicular_cassette(
         phi_V_unbraced_mep_kN
         + 0.75 * n_ribs * math.sqrt(2.0) * Ad_diag_mm2 * (Ef_cfrp_MPa * eps_fe_eff) * 1e-3
     )
+
+    # Room for the duct and its two ligaments below the shell, at the 115 mm local section used for the kern.
+    duct_depth_needed_mm = d_duct_mm + 2.0 * ligament_mm
+    duct_depth_available_mm = h_crown_rib_mm - t_shell_mm
 
     mass_sma_cassette_kg = n_ribs * (Asma_per_rib_mm2 * 1e-6) * L_m * 7800.0
     joule_energy_kWh = (mass_sma_cassette_kg * 500.0 * verify_guards.strict_finite_max(0.0, T_joule_C - 20.0) / 0.68) / 3.6e6
@@ -238,6 +255,9 @@ def solve_funicular_cassette(
         "V_quarter_mep_demand_uls_kN": round(V_quarter_uls_kN, 2),
         "phi_V_unbraced_mep_hole_kN": round(phi_V_unbraced_mep_kN, 2),
         "phi_V_45deg_octagonal_mep_hole_kN": round(phi_V_octagonal_braced_kN, 2),
+        "mep_duct_depth_needed_mm": round(duct_depth_needed_mm, 1),
+        "mep_duct_depth_available_quarter_span_mm": round(duct_depth_available_mm, 1),
+        "mep_duct_fits_quarter_span": bool(duct_depth_needed_mm <= duct_depth_available_mm),
         "joule_activation_energy_per_27m2_cassette_kWh": round(joule_energy_kWh, 3),
         "joule_activation_energy_kWh_m2": round(joule_kwh_per_m2, 4),
         "story_height_saved_vs_pt_plenum_mm": round(660.0 - h_total_mm, 1),
@@ -310,10 +330,14 @@ def evaluate_punching_shear_collar(
     vc_unreinf_MPa = 0.33 * lambda_s * math.sqrt(fc_MPa)
     phi_Vc_unreinf_kN = phi_v * vc_unreinf_MPa * b0_mm * d_eff_mm * 1e-3
 
-    vc_active_MPa = 0.29 * math.sqrt(verify_guards.strict_finite_min(35.0, fc_MPa)) + 0.30 * fpc_collar_MPa
+    fpc_credited_MPa = verify_guards.strict_finite_min(FPC_MAX_MPA, fpc_collar_MPa) if fpc_collar_MPa >= FPC_MIN_MPA else 0.0
+    vc_active_MPa = 0.29 * math.sqrt(verify_guards.strict_finite_min(FC_PRESTRESSED_MAX_MPA, fc_MPa)) + 0.30 * fpc_credited_MPa
     phi_Vn_collar_kN = phi_v * (vc_active_MPa * b0_mm * d_eff_mm * 1e-3 + Vp_truss_collar_kN)
     phi_Vn_cap_kN = phi_v * (0.66 * math.sqrt(fc_MPa) * b0_mm * d_eff_mm * 1e-3 + 0.5 * Vp_truss_collar_kN)
-    phi_Vn_gov_kN = verify_guards.strict_finite_min(phi_Vn_collar_kN, phi_Vn_cap_kN)
+    # Below 125 psi use the nonprestressed strength, with no dowel credit (V_p is defined for prestress forces only).
+    phi_Vn_gov_kN = (
+        verify_guards.strict_finite_min(phi_Vn_collar_kN, phi_Vn_cap_kN) if fpc_credited_MPa > 0.0 else phi_Vc_unreinf_kN
+    )
 
     # ACI 318-19 §8.4.4.2.2-3 eccentric punching stress: v_u = V_u/(b0*d) + gamma_v * |M_u| * c_AB / J_c
     gamma_v = 1.0 - 1.0 / (1.0 + (2.0 / 3.0) * math.sqrt(b1_mm / b2_mm))
@@ -338,6 +362,7 @@ def evaluate_punching_shear_collar(
         "vu_moment_transfer_MPa": round(vu_moment_MPa, 4),
         "vu_total_MPa": round(vu_total_MPa, 4),
         "phi_vn_active_collar_MPa": round(phi_vn_collar_MPa, 4),
+        "fpc_credited_MPa": round(fpc_credited_MPa, 3),
         "b0_mm": round(b0_mm, 1),
         "d_eff_flush_corner_mm": d_eff_mm,
         "phi_Vc_uncollared_kN": round(phi_Vc_unreinf_kN, 2),
@@ -444,7 +469,7 @@ def run_verification() -> dict[str, Any]:
 
     q_dead = cass["dead_mass_kg_m2"] * 9.80665 * 1e-3
     punch = evaluate_punching_shear_collar(9.0, 500.0, 335.0, q_dead, 1.0, 15.0)
-    # ACI 318-19 §8.4.2.3.2 interior-column unbalanced moment under 50% live pattern on equal clear spans:
+    # ACI 318-14 §8.10.7.2 (direct design method, still permitted by ACI 318-19 §6.2.4.1) interior-column unbalanced moment under 50% live pattern on equal clear spans:
     # M_sc = 0.07 * [(q_Du + 0.5*q_Lu)*l2*ln^2 - q_Du*l2*ln^2] = 0.07 * (0.5 * 1.6 * q_live) * l2 * ln^2
     # with l2 = 9.0 m and clear span ln = L - c_col = 9.0 - 0.5 = 8.5 m -> M_sc = 546.21 kN*m.
     # Factored shear stress transfer follows ACI 318-19 §8.4.4.2.3: v_u = V_u/(b0*d) + gamma_v*|M_sc|*c/J_c.
@@ -455,6 +480,13 @@ def run_verification() -> dict[str, Any]:
         9.0, 500.0, 335.0, q_dead, 1.0, 15.0, Mu_unbalanced_kNm=Mu_pattern_aci_kNm
     )
     punch_250pt_unreinf = evaluate_punching_shear_collar(9.0, 500.0, 210.0, 6.0, 1.0, 15.0, 40.0, 0.0, 0.0)
+    punch_overclamped_probe = evaluate_punching_shear_collar(9.0, 500.0, 335.0, q_dead, 1.0, 15.0, fpc_collar_MPa=2.0 * 3.8)
+    punch_underclamped_probe = evaluate_punching_shear_collar(9.0, 500.0, 335.0, q_dead, 1.0, 15.0, fpc_collar_MPa=0.8)
+    # Strip tests at 160 C gave 250-300 MPa. The low case also takes the 15% relaxation the bar supplier (re-fer) states.
+    cass_recovery_300 = solve_funicular_cassette(fe_sma_recovery_MPa=300.0)
+    cass_recovery_low = solve_funicular_cassette(fe_sma_recovery_MPa=0.85 * 250.0)
+    # The supplier designs with 70 GPa after activation. Here the strip picks up over 50 MPa in service, where 160 GPa ends.
+    cass_recovery_300_soft = solve_funicular_cassette(fe_sma_recovery_MPa=300.0, Esma_MPa=70000.0)
     cass_overstrained_probe = solve_funicular_cassette(eps_fe_cfrp=0.0065)
     cass_undersized_diag = solve_funicular_cassette(Ad_diag_mm2=20.0)
     fire = evaluate_2hr_fire_endurance(9.0, 3.0, 0.285, q_dead, 1.0, 15.0)
@@ -516,15 +548,40 @@ def run_verification() -> dict[str, Any]:
             and cass_overstrained_probe["eps_fe_cfrp_aci440_capped"] == 0.004
             and cass_undersized_diag["phi_V_45deg_octagonal_mep_hole_kN"] < cass["V_quarter_mep_demand_uls_kN"],
         },
+        {
+            "control": "collar_strength_grows_with_clamping_outside_the_aci318_125_to_500_psi_range",
+            "rejected": punch_overclamped_probe["phi_Vn_active_collar_kN"] == punch["phi_Vn_active_collar_kN"]
+            and punch_underclamped_probe["phi_Vn_active_collar_kN"] == punch["phi_Vc_uncollared_kN"],
+        },
+        {
+            "control": "low_published_fesma_recovery_or_supplier_70GPa_stiffness_keeps_crown_below_0.45fc",
+            "rejected": cass_recovery_300["fc_crown_service_MPa"] <= cass["fc_service_limit_0.45fc_MPa"]
+            and cass_recovery_low["fc_crown_service_MPa"] > cass["fc_service_limit_0.45fc_MPa"]
+            and cass_recovery_300_soft["fc_crown_service_MPa"] > cass["fc_service_limit_0.45fc_MPa"],
+        },
+        {
+            "control": "200mm_duct_fits_below_the_shell_at_quarter_span",
+            "rejected": not cass["mep_duct_fits_quarter_span"],
+        },
     ]
     failed_controls = [c["control"] for c in controls if not c["rejected"]]
     require(not failed_controls, f"must-fail controls not rejected: {', '.join(failed_controls)}")
+
+    recovery_keys = (
+        "fe_sma_recovery_stress_MPa", "H_arch_service_kN", "M_crown_residual_service_kNm", "fc_crown_service_MPa",
+        "H_arch_halfbay_pattern_kN", "e_quarter_halfbay_pattern_mm",
+    )
 
     return {
         "repository": "aska-physical/funi-floors",
         "certificate_version": "0.1.0",
         "symbolic_theorems": sym,
         "funicular_cassette_9mx3m_313psf": cass,
+        "fe_sma_recovery_published_values": {
+            "strip_upper_300MPa": {k: cass_recovery_300[k] for k in recovery_keys},
+            "strip_upper_300MPa_supplier_70GPa_fails": {k: cass_recovery_300_soft[k] for k in recovery_keys},
+            "strip_lower_250MPa_less_15pct_relaxation_fails": {k: cass_recovery_low[k] for k in recovery_keys},
+        },
         "dg11_vibration_benchmark": {"active_prestressed_cassette": vib_active, "passive_cracked_shell_fails": vib_passive_fail},
         "aci318_punching_collar_313psf": {
             "funi_floor_with_collar": punch,

@@ -76,7 +76,7 @@ def demand(spec: Spec) -> tuple[Fraction, Fraction]:
     thrust = qu * 3000 * length**2 / (8 * 285)
 
     # Square-column specialization of verify.evaluate_punching_shear_collar
-    # and its §8.4.2.3.2 patterned moment on the clear span, in N mm.
+    # and its ACI 318-14 §8.10.7.2 patterned moment on the clear span, in N mm.
     d = 280 + spec.shell
     b = 500 + d
     vu = qu * (length**2 - b**2)
