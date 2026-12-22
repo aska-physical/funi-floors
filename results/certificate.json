@@ -7,12 +7,13 @@
       "active_collar_passes": false,
       "b0_mm": 2840.0,
       "d_eff_flush_corner_mm": 210.0,
+      "fpc_credited_MPa": 0.0,
       "gamma_v": 0.4,
       "phi_Vc_uncollared_kN": 933.56,
-      "phi_Vn_active_collar_kN": 767.42,
-      "phi_vn_active_collar_MPa": 1.2867,
+      "phi_Vn_active_collar_kN": 933.56,
+      "phi_vn_active_collar_MPa": 1.5653,
       "uncollared_passes": false,
-      "utilization_active_collar": 3.3985,
+      "utilization_active_collar": 2.7937,
       "vu_concentric_MPa": 4.373,
       "vu_moment_transfer_MPa": 0.0,
       "vu_total_MPa": 4.373
@@ -24,12 +25,13 @@
       "active_collar_passes": true,
       "b0_mm": 3340.0,
       "d_eff_flush_corner_mm": 335.0,
+      "fpc_credited_MPa": 3.447,
       "gamma_v": 0.4,
       "phi_Vc_uncollared_kN": 1810.33,
-      "phi_Vn_active_collar_kN": 2756.4,
-      "phi_vn_active_collar_MPa": 2.4635,
+      "phi_Vn_active_collar_kN": 2642.22,
+      "phi_vn_active_collar_MPa": 2.3614,
       "uncollared_passes": false,
-      "utilization_active_collar": 0.8011,
+      "utilization_active_collar": 0.8357,
       "vu_concentric_MPa": 1.9734,
       "vu_moment_transfer_MPa": 0.0,
       "vu_total_MPa": 1.9734
@@ -41,12 +43,13 @@
       "active_collar_passes": false,
       "b0_mm": 3340.0,
       "d_eff_flush_corner_mm": 335.0,
+      "fpc_credited_MPa": 3.447,
       "gamma_v": 0.4,
       "phi_Vc_uncollared_kN": 1810.33,
-      "phi_Vn_active_collar_kN": 2756.4,
-      "phi_vn_active_collar_MPa": 2.4635,
+      "phi_Vn_active_collar_kN": 2642.22,
+      "phi_vn_active_collar_MPa": 2.3614,
       "uncollared_passes": false,
-      "utilization_active_collar": 1.0748,
+      "utilization_active_collar": 1.1213,
       "vu_concentric_MPa": 1.9734,
       "vu_moment_transfer_MPa": 0.6744,
       "vu_total_MPa": 2.6478
@@ -81,6 +84,32 @@
     "office_50psf_funi_kgCO2e_m2": 20.36,
     "office_carbon_reduction_pct": 77.87
   },
+  "fe_sma_recovery_published_values": {
+    "strip_lower_250MPa_less_15pct_relaxation_fails": {
+      "H_arch_halfbay_pattern_kN": 1093.8,
+      "H_arch_service_kN": 1846.77,
+      "M_crown_residual_service_kNm": 17.791,
+      "e_quarter_halfbay_pattern_mm": 55.21,
+      "fc_crown_service_MPa": 23.949,
+      "fe_sma_recovery_stress_MPa": 212.5
+    },
+    "strip_upper_300MPa": {
+      "H_arch_halfbay_pattern_kN": 1113.69,
+      "H_arch_service_kN": 1866.67,
+      "M_crown_residual_service_kNm": 12.121,
+      "e_quarter_halfbay_pattern_mm": 50.4,
+      "fc_crown_service_MPa": 19.685,
+      "fe_sma_recovery_stress_MPa": 300.0
+    },
+    "strip_upper_300MPa_supplier_70GPa_fails": {
+      "H_arch_halfbay_pattern_kN": 1116.02,
+      "H_arch_service_kN": 1840.86,
+      "M_crown_residual_service_kNm": 19.478,
+      "e_quarter_halfbay_pattern_mm": 49.85,
+      "fc_crown_service_MPa": 25.217,
+      "fe_sma_recovery_stress_MPa": 300.0
+    }
+  },
   "funicular_cassette_9mx3m_313psf": {
     "Ad_diag_mm2": 65.0,
     "EI_2way_dyn_MNm2_per_m": 58.758,
@@ -107,6 +136,9 @@
     "kern_local_rib_115mm_mm": 19.17,
     "kern_local_t_section_bot_mm": 6.27,
     "kern_shell_55mm_mm": 9.17,
+    "mep_duct_depth_available_quarter_span_mm": 60.0,
+    "mep_duct_depth_needed_mm": 296.0,
+    "mep_duct_fits_quarter_span": false,
     "passive_gfrp_tie_crown_tensile_stress_MPa": 188.79,
     "phi_V_45deg_octagonal_mep_hole_kN": 238.49,
     "phi_V_unbraced_mep_hole_kN": 22.5,
@@ -172,6 +204,18 @@
     },
     {
       "control": "cfrp_web_shear_ignores_aci440_0p004_cap_or_diagonal_area_sizing",
+      "rejected": true
+    },
+    {
+      "control": "collar_strength_grows_with_clamping_outside_the_aci318_125_to_500_psi_range",
+      "rejected": true
+    },
+    {
+      "control": "low_published_fesma_recovery_or_supplier_70GPa_stiffness_keeps_crown_below_0.45fc",
+      "rejected": true
+    },
+    {
+      "control": "200mm_duct_fits_below_the_shell_at_quarter_span",
       "rejected": true
     }
   ],

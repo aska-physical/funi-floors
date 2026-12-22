@@ -3,8 +3,8 @@
 Covers:
   1. Dimensionally exact 45-deg CFRP web shear (explicit Ad_diag_mm2 in mm^2) and
      ACI 440.2R-17 §11.4.1.2 shear effective-strain cap (eps_fe <= 0.004).
-  2. ACI 318-19 §8.4.2.3.2 / §8.4.4.2.3 unbalanced moment transfer (v_u = V_u/(b0*d) + gamma_v*M_sc*c/J_c)
-     on clear span ln = 8.5 m (M_sc = 546.21 kN*m -> 107.48% utilization, FAIL).
+  2. ACI 318-14 §8.10.7.2 / ACI 318-19 §8.4.4.2.3 unbalanced moment transfer (v_u = V_u/(b0*d) + gamma_v*M_sc*c/J_c)
+     on clear span ln = 8.5 m (M_sc = 546.21 kN*m -> 112.13% utilization, FAIL).
   3. Consistent half-bay patterned rack load M(L/4) = M_beam(L/4) - H_pattern*z(L/4) against local
      section kerns (55 mm shell and 115 mm rib / T-section), proving tension at L/4 requires reinforcement.
 
@@ -98,15 +98,15 @@ class TestFuniFloorsPhysicalHardening(unittest.TestCase):
         cass = verify.solve_funicular_cassette()
         q_dead = cass["dead_mass_kg_m2"] * 9.80665 * 1e-3
 
-        # Concentric (Mu=0) matches v0.1.0 utilization 0.8011 and passes
+        # Concentric (Mu=0) gives utilization 0.8357 with the ACI 318-19 §22.6.5.5 caps and passes
         conc = verify.evaluate_punching_shear_collar(9.0, 500.0, 335.0, q_dead, 1.0, 15.0)
         self.assertEqual(conc["gamma_v"], 0.4)
         self.assertEqual(conc["vu_moment_transfer_MPa"], 0.0)
         self.assertEqual(conc["vu_total_MPa"], conc["vu_concentric_MPa"])
         self.assertTrue(conc["active_collar_passes"])
-        self.assertAlmostEqual(conc["utilization_active_collar"], 0.8011, places=4)
+        self.assertAlmostEqual(conc["utilization_active_collar"], 0.8357, places=4)
 
-        # ACI 318-19 §8.4.2.3.2 patterned live unbalanced moment on clear span ln = 8.5 m:
+        # ACI 318-14 §8.10.7.2 patterned live unbalanced moment on clear span ln = 8.5 m:
         # M_sc = 0.07 * (0.5 * 1.6 * 15) * 9.0 * 8.5^2 = 546.21 kN*m (transfer stress per §8.4.4.2.3)
         mu_pat = 0.07 * (0.5 * 1.6 * 15.0) * 9.0 * (8.5**2)
         ecc = verify.evaluate_punching_shear_collar(
@@ -119,9 +119,16 @@ class TestFuniFloorsPhysicalHardening(unittest.TestCase):
             ecc["vu_concentric_MPa"] + ecc["vu_moment_transfer_MPa"],
             places=3,
         )
-        # Honest negative finding: v0.1.0 flush collar exceeds phi*v_n (~107.48%) under ACI 318-19 §8.4.2.3.2
-        self.assertGreater(ecc["utilization_active_collar"], 1.07)
+        # Honest negative finding: v0.1.0 flush collar exceeds phi*v_n (112.13%) with the pattern moment
+        self.assertAlmostEqual(ecc["utilization_active_collar"], 1.1213, places=4)
         self.assertFalse(ecc["active_collar_passes"])
+
+        # Full live load on one side only: average live load 7.5 kPa in the shear, twice the moment above. Still fails.
+        one_side = verify.evaluate_punching_shear_collar(
+            9.0, 500.0, 335.0, q_dead, 1.0, 7.5, Mu_unbalanced_kNm=2.0 * mu_pat
+        )
+        self.assertAlmostEqual(one_side["utilization_active_collar"], 1.0422, places=4)
+        self.assertFalse(one_side["active_collar_passes"])
 
         # Rectangular column gamma_v monotonicity (b1 > b2 -> gamma_v > 0.40) and non-finite/non-positive guards
         rect = verify.evaluate_punching_shear_collar(
@@ -134,6 +141,56 @@ class TestFuniFloorsPhysicalHardening(unittest.TestCase):
         for bad_dim in (0.0, -50.0):
             with self.assertRaises(ValueError):
                 verify.evaluate_punching_shear_collar(d_eff_mm=bad_dim)
+
+    def test_collar_clamping_stays_inside_aci318_prestressed_limits(self) -> None:
+        verify = _import_verify()
+        psi = 6.894757e-3
+        area = 4.0 * 835.0 * 335.0
+        # In psi units: v_c = 3.5*sqrt(f'c) + 0.3*f_pc with sqrt(f'c) = 70 psi and f_pc = 500 psi, plus V_p/(b_0*d)
+        by_hand = 0.75 * ((3.5 * 70.0 + 0.3 * 500.0) * psi + 480e3 / area) * area * 1e-3
+        at_cap = verify.evaluate_punching_shear_collar(fpc_collar_MPa=500.0 * psi)
+        self.assertAlmostEqual(at_cap["phi_Vn_active_collar_kN"] / by_hand, 1.0, delta=0.002)
+
+        # More clamping or stronger concrete than the tested range earns nothing
+        default = verify.evaluate_punching_shear_collar()
+        self.assertEqual(default["fpc_credited_MPa"], 3.447)
+        for kwargs in ({"fpc_collar_MPa": 10.0}, {"fc_MPa": 80.0}):
+            probe = verify.evaluate_punching_shear_collar(**kwargs)
+            self.assertEqual(probe["phi_Vn_active_collar_kN"], default["phi_Vn_active_collar_kN"])
+
+        # Under 125 psi the prestressed expression is not permitted and even load fails
+        weak = verify.evaluate_punching_shear_collar(fpc_collar_MPa=120.0 * psi)
+        self.assertEqual(weak["fpc_credited_MPa"], 0.0)
+        self.assertEqual(weak["phi_Vn_active_collar_kN"], weak["phi_Vc_uncollared_kN"])
+        self.assertFalse(weak["active_collar_passes"])
+        self.assertGreater(verify.evaluate_punching_shear_collar(fpc_collar_MPa=130.0 * psi)["fpc_credited_MPa"], 0.0)
+
+    def test_crown_check_at_published_fesma_recovery_stress(self) -> None:
+        verify = _import_verify()
+        base = verify.solve_funicular_cassette()
+        same = verify.solve_funicular_cassette(fe_sma_recovery_MPa=435.0 * math.tanh(125.0 / 58.0))
+        self.assertEqual(same, base)
+        self.assertAlmostEqual(
+            verify.solve_funicular_cassette(fe_sma_recovery_MPa=300.0)["fc_crown_service_MPa"], 19.685, places=3
+        )
+        # The 0.45*f'c limit of 22.5 MPa is crossed near 242 MPa
+        self.assertLess(verify.solve_funicular_cassette(fe_sma_recovery_MPa=243.0)["fc_crown_service_MPa"], 22.5)
+        self.assertGreater(verify.solve_funicular_cassette(fe_sma_recovery_MPa=241.0)["fc_crown_service_MPa"], 22.5)
+        # Published losses alone do not fail the upper value, but the supplier's 70 GPa design stiffness does
+        self.assertLess(verify.solve_funicular_cassette(fe_sma_recovery_MPa=0.85 * 300.0)["fc_crown_service_MPa"], 22.5)
+        soft = verify.solve_funicular_cassette(fe_sma_recovery_MPa=300.0, Esma_MPa=70000.0)
+        self.assertAlmostEqual(soft["fc_crown_service_MPa"], 25.217, places=3)
+        for bad in (-1.0, float("nan"), float("inf"), True):
+            with self.assertRaises(ValueError):
+                verify.solve_funicular_cassette(fe_sma_recovery_MPa=bad)
+
+    def test_200mm_duct_does_not_fit_at_quarter_span(self) -> None:
+        verify = _import_verify()
+        cass = verify.solve_funicular_cassette()
+        self.assertEqual(cass["mep_duct_depth_needed_mm"], 200.0 + 2 * 48.0)
+        self.assertEqual(cass["mep_duct_depth_available_quarter_span_mm"], 115.0 - 55.0)
+        self.assertFalse(cass["mep_duct_fits_quarter_span"])
+        self.assertTrue(verify.solve_funicular_cassette(h_crown_rib_mm=351.0)["mep_duct_fits_quarter_span"])
 
     def test_zero_bare_asserts(self) -> None:
         for rel in ("verify.py", "tests/test_physical_hardening.py"):

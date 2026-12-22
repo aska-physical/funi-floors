@@ -83,8 +83,8 @@ tie demand is $3000qL^2/(8\cdot285)$ N. Use the first of 22, 25 and 32 mm bars
 (380, 490 and 804 mm²) fitting twelve sockets at 400 MPa. These are illustrative
 catalogue assumptions. The arch and purchasing models use separate load cases.
 
-Take $d=280+t$, $b=500+d$. Use the patterned moment of ACI 318-19 §8.4.2.3.2 and
-the square-column shear transfer from §8.4.4.2.3 as in [verify.py](verify.py).
+Take $d=280+t$, $b=500+d$. Use the patterned moment of ACI 318-14 §8.10.7.2 and
+the square-column shear transfer from ACI 318-19 §8.4.4.2.3 as in [verify.py](verify.py).
 With $M=0.056L_{\rm live}L(L-500)^2$ in N mm using live pressure in N/mm²,
 
 $$

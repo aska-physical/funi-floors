@@ -32,7 +32,7 @@ class FabricationTests(unittest.TestCase):
         spec = Spec(9000, 55, 120, 3)
         thrust, shear = demand(spec)
         self.assertEqual(thrust, Fraction(55671300, 19))
-        # §8.4.2.3.2 gives 546.21 kN m and γv = 0.4 on the square.
+        # ACI 318-14 §8.10.7.2 gives 546.21 kN m and γv = 0.4 on the square.
         direct = Fraction("27.492") * (81 - Fraction("0.835")**2) * 1000 / (3340 * 335)
         jc = Fraction(335 * 835**3 + 835 * 335**3, 6) + Fraction(335 * 835**3, 2)
         self.assertEqual(shear, direct + Fraction(2, 5) * 546210000 * 835 / (2 * jc))
